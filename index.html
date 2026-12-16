@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FERV — Control Center</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+ --bg:#08090e;
+ --side:#0d0f16;
+ --panel:#121520;
+ --card:#171b28;
+ --border:#272b3b;
+ --purple:#8965ff;
+ --text:#f5f4ff;
+ --muted:#858ba1;
+ --green:#35d69a;
+ --red:#ff647c;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ background:var(--bg);
+ color:var(--text);
+ font-family:Inter,sans-serif;
+}
+
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+.sidebar{
+ position:fixed;
+ width:245px;
+ height:100vh;
+ background:var(--side);
+ border-right:1px solid var(--border);
+ padding:25px 15px;
+ overflow-y:auto;
+ z-index:10;
+}
+
+.logo{
+ font-size:29px;
+ font-weight:800;
+ letter-spacing:5px;
+ padding:8px 12px;
+}
+
+.logo span{color:var(--purple)}
+
+.status{
+ margin:20px 8px;
+ padding:13px;
+ background:#151b21;
+ border:1px solid var(--border);
+ border-radius:10px;
+ font-size:11px;
+ color:var(--green);
+}
+
+.section{
+ color:#646b80;
+ font-size:10px;
+ font-weight:800;
+ letter-spacing:2px;
+ margin:25px 12px 10px;
+}
+
+.nav{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:12px;
+ margin:3px 0;
+ width:100%;
+ border:0;
+ border-radius:9px;
+ background:none;
+ color:var(--muted);
+ text-align:left;
+ font-size:12px;
+}
+
+.nav:hover,.nav.active{
+ background:#211b36;
+ color:white;
+}
+
+.nav.active{
+ border-left:3px solid var(--purple);
+}
+
+.main{
+ margin-left:245px;
+ padding:28px;
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding-bottom:22px;
+ border-bottom:1px solid var(--border);
+}
+
+header h2{
+ font-size:17px;
+ letter-spacing:1px;
+}
+
+.account{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+.avatar{
+ width:36px;
+ height:36px;
+ border-radius:12px;
+ background:linear-gradient(135deg,#a18aff,#39236d);
+ display:grid;
+ place-items:center;
+ color:white;
+ font-weight:800;
+}
+
+.content{padding-top:30px}
+
+.page{display:none}
+.page.active{display:block}
+
+.welcome{margin-bottom:25px}
+.welcome h1{font-size:28px;margin-bottom:9px}
+.welcome p{color:var(--muted);font-size:12px}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:14px;
+ margin-bottom:20px;
+}
+
+.card,.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:20px;
+}
+
+.card small{color:var(--muted)}
+.number{
+ font-size:27px;
+ font-weight:800;
+ margin:14px 0;
+}
+
+.panel{margin-bottom:17px}
+.panel h3{font-size:15px;margin-bottom:18px}
+
+.row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:14px 0;
+ border-bottom:1px solid var(--border);
+ font-size:12px;
+}
+
+.row:last-child{border:0}
+
+.muted{color:var(--muted)}
+
+.badge{
+ padding:5px 10px;
+ border-radius:20px;
+ background:#18372e;
+ color:var(--green);
+ font-size:10px;
+}
+
+.badge.off{
+ background:#39212a;
+ color:var(--red);
+}
+
+.btn{
+ border:0;
+ background:var(--purple);
+ color:white;
+ padding:11px 16px;
+ border-radius:8px;
+ font-size:11px;
+ font-weight:700;
+}
+
+.btn.red{background:#a52e49}
+.btn.gray{background:#272c3c}
+
+.input{
+ width:100%;
+ padding:12px;
+ background:#090c13;
+ border:1px solid var(--border);
+ color:white;
+ border-radius:8px;
+ margin:8px 0 15px;
+ outline:none;
+}
+
+.input:focus{border-color:var(--purple)}
+
+label{
+ color:#a9aec0;
+ font-size:11px;
+}
+
+.switch{
+ appearance:none;
+ width:40px;
+ height:22px;
+ border-radius:20px;
+ background:#34394a;
+ position:relative;
+ cursor:pointer;
+ flex-shrink:0;
+}
+
+.switch:before{
+ content:"";
+ position:absolute;
+ width:16px;
+ height:16px;
+ background:white;
+ border-radius:50%;
+ top:3px;
+ left:3px;
+ transition:.2s;
+}
+
+.switch:checked{background:var(--purple)}
+.switch:checked:before{left:21px}
+
+.command{
+ padding:17px 0;
+ border-bottom:1px solid var(--border);
+}
+
+.command:last-child{border:0}
+
+.command-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:12px;
+}
+
+.command-name{font-size:13px;font-weight:700}
+
+.command small{color:var(--muted)}
+
+.empty{
+ text-align:center;
+ padding:30px;
+ color:var(--muted);
+ font-size:12px;
+}
+
+.mobile-menu{display:none}
+
+footer{
+ text-align:center;
+ color:#545b70;
+ font-size:10px;
+ padding:30px;
+}
+
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:650px){
+ .sidebar{
+  transform:translateX(-100%);
+  transition:.25s;
+  width:260px;
+ }
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;padding:17px 13px}
+ .mobile-menu{display:block}
+ .grid{gap:8px}
+ .card{padding:13px}
+ .number{font-size:22px}
+ .welcome h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar" id="sidebar">
+
+<div class="logo">FER<span>V</span></div>
+
+<div class="status">● SYSTEM CONNECTION: PENDING</div>
+
+<div class="section">MAIN</div>
+<button class="nav active" data-page="dashboard">◈ Dashboard</button>
+<button class="nav" data-page="server">▣ Server Overview</button>
+<button class="nav" data-page="activity">◷ Activity</button>
+
+<div class="section">MANAGEMENT</div>
+<button class="nav" data-page="moderation">⚒ Moderation</button>
+<button class="nav" data-page="security">⬡ Security</button>
+<button class="nav" data-page="commands">⌘ Command Manager</button>
+<button class="nav" data-page="staff">♙ Staff Management</button>
+
+<div class="section">COMMUNITY</div>
+<button class="nav" data-page="economy">◈ FERV Economy</button>
+<button class="nav" data-page="groups">♧ Groups</button>
+<button class="nav" data-page="tickets">▤ Tickets</button>
+<button class="nav" data-page="levels">★ Levels & XP</button>
+<button class="nav" data-page="games">♜ Games</button>
+<button class="nav" data-page="leaderboard">♛ Leaderboard</button>
+
+<div class="section">SYSTEM</div>
+<button class="nav" data-page="settings">⚙ Settings</button>
+
+<footer>FERV CONTROL v1.0</footer>
+</aside>
+
+<main class="main">
+
+<header>
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="btn gray mobile-menu" id="menu">☰</button>
+  <h2>FERV CONTROL CENTER</h2>
+ </div>
+ <div class="account">
+  <div class="avatar">F</div>
+  <span>Administrator</span>
+ </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="dashboard">
+ <div class="welcome">
+  <h1>Welcome to FERV.</h1>
+  <p>One system. Total control.</p>
+ </div>
+
+ <div class="grid">
+  <div class="card"><small>BOT STATUS</small><div class="number">—</div><span class="muted">Not connected</span></div>
+  <div class="card"><small>MEMBERS</small><div class="number">—</div><span class="muted">Waiting for API</span></div>
+  <div class="card"><small>COMMANDS</small><div class="number" id="totalCommands">15</div><span class="muted">Configured commands</span></div>
+  <div class="card"><small>CURRENCY</small><div class="number">FERV</div><span class="muted">Virtual economy</span></div>
+ </div>
+
+ <div class="panel">
+  <h3>System Modules</h3>
+  <div class="row">Moderation <span class="badge">READY FOR SETUP</span></div>
+  <div class="row">Security <span class="badge">READY FOR SETUP</span></div>
+  <div class="row">Economy <span class="badge">READY FOR SETUP</span></div>
+  <div class="row">Groups <span class="badge">READY FOR SETUP</span></div>
+ </div>
+</section>
+
+<section class="page" id="server">
+ <div class="welcome"><h1>Server Overview</h1><p>Server statistics and information.</p></div>
+ <div class="panel"><h3>Server Information</h3><div class="empty">Connect FERV API to display live server data.</div></div>
+</section>
+
+<section class="page" id="activity">
+ <div class="welcome"><h1>Activity Center</h1><p>Member and staff activity monitoring.</p></div>
+ <div class="panel"><h3>Activity Logs</h3><div class="empty">No live activity connected.</div></div>
+</section>
+
+<section class="page" id="moderation">
+ <div class="welcome"><h1>Moderation</h1><p>Configure moderation commands.</p></div>
+ <div class="panel"><h3>Moderation Modules</h3><div id="moderationList"></div></div>
+</section>
+
+<section class="page" id="security">
+ <div class="welcome"><h1>Security Center</h1><p>Protect your community.</p></div>
+ <div class="panel"><h3>Protection Modules</h3><div id="securityList"></div></div>
+</section>
+
+<section class="page" id="commands">
+ <div class="welcome"><h1>Command Manager</h1><p>Customize your commands and permissions.</p></div>
+
+ <div class="panel">
+  <h3>Global Prefix</h3>
+  <label>Default Prefix</label>
+  <input class="input" id="globalPrefix" value="%">
+  <button class="btn" onclick="savePrefix()">Save Prefix</button>
+ </div>
+
+ <div class="panel">
+  <h3>Create Custom Command</h3>
+  <label>Command Name</label>
+  <input class="input" id="commandName" placeholder="timeout">
+  <label>Custom Prefix</label>
+  <input class="input" id="commandAlias" placeholder="!t">
+  <label>Required Role</label>
+  <select class="input" id="commandRole">
+   <option>Everyone</option>
+   <option>Staff</option>
+   <option>Moderator</option>
+   <option>Admin</option>
+   <option>Administrator</option>
+  </select>
+  <button class="btn" onclick="createCommand()">+ Add Command</button>
+ </div>
+
+ <div class="panel">
+  <h3>Configured Commands</h3>
+  <div id="commandList"></div>
+ </div>
+</section>
+
+<section class="page" id="staff">
+ <div class="welcome"><h1>Staff Management</h1><p>Manage your staff structure.</p></div>
+ <div class="panel">
+  <h3>Staff Roles</h3>
+  <div class="row">Owner <span class="badge">FULL ACCESS</span></div>
+  <div class="row">Administrator <span class="badge">CONFIGURABLE</span></div>
+  <div class="row">Moderator <span class="badge">CONFIGURABLE</span></div>
+  <div class="row">Staff <span class="badge">CONFIGURABLE</span></div>
+ </div>
+</section>
+
+<section class="page" id="economy">
+ <div class="welcome"><h1>FERV Economy</h1><p>Your community's virtual currency.</p></div>
+ <div class="panel">
+  <h3>Currency Configuration</h3>
+  <label>Currency Name</label>
+  <input class="input" id="currency" value="FERV">
+  <label>Daily Reward</label>
+  <input class="input" id="dailyReward" type="number" value="100">
+  <label>Transfer Fee (%)</label>
+  <input class="input" id="transferFee" type="number" value="0">
+  <button class="btn" onclick="saveEconomy()">Save Economy</button>
+ </div>
+</section>
+
+<section class="page" id="groups">
+ <div class="welcome"><h1>Groups Manager</h1><p>Manage member-created groups.</p></div>
+ <div class="panel">
+  <h3>Group Configuration</h3>
+  <label>Maximum Members</label>
+  <input class="input" id="groupLimit" type="number" value="20">
+  <label>Creation Cost</label>
+  <input class="input" id="groupCost" type="number" value="500">
+  <button class="btn" onclick="saveGroups()">Save Settings</button>
+ </div>
+</section>
+
+<section class="page" id="tickets">
+ <div class="welcome"><h1>Ticket Center</h1><p>Support and group ticket management.</p></div>
+ <div class="panel">
+  <h3>Ticket Commands</h3>
+  <div class="row">%tik <span class="badge">SUPPORT</span></div>
+  <div class="row">%gros <span class="badge">GROUP CREATION</span></div>
+ </div>
+</section>
+
+<section class="page" id="levels">
+ <div class="welcome"><h1>Levels & XP</h1><p>Reward active members.</p></div>
+ <div class="panel">
+  <h3>XP Configuration</h3>
+  <label>XP per Message</label>
+  <input class="input" id="xpAmount" type="number" value="10">
+  <label>Cooldown (Seconds)</label>
+  <input class="input" id="xpCooldown" type="number" value="60">
+  <button class="btn" onclick="saveLevels()">Save Settings</button>
+ </div>
+ <div class="panel">
+  <h3>Level Rewards</h3>
+  <div id="levelList"></div>
+ </div>
+</section>
+
+<section class="page" id="games">
+ <div class="welcome"><h1>Games Center</h1><p>Community games.</p></div>
+ <div class="panel">
+  <h3>Available Games</h3>
+  <div id="gameList"></div>
+ </div>
+</section>
+
+<section class="page" id="leaderboard">
+ <div class="welcome"><h1>Leaderboard</h1><p>Top members and staff.</p></div>
+ <div class="panel">
+  <h3>Rankings</h3>
+  <div class="empty">Waiting for activity data.</div>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <div class="welcome"><h1>System Settings</h1><p>Configure FERV.</p></div>
+ <div class="panel">
+  <h3>General</h3>
+  <label>Dashboard Name</label>
+  <input class="input" value="FERV CONTROL">
+  <label>Language</label>
+  <select class="input"><option>English</option><option>Arabic</option></select>
+  <button class="btn" onclick="alert('Preview settings saved.')">Save Settings</button>
+ </div>
+</section>
+
+</div>
+</main>
+
+<script>
+const pageButtons=document.querySelectorAll(".nav");
+
+pageButtons.forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(button.dataset.page).classList.add("active");
+  pageButtons.forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("sidebar").classList.remove("open");
+ });
+});
+
+document.getElementById("menu").onclick=()=>{
+ document.getElementById("sidebar").classList.toggle("open");
+};
+
+function switchList(id,names){
+ const box=document.getElementById(id);
+ box.innerHTML=names.map((name,i)=>`
+ <div class="row">
+  ${name}
+  <input class="switch" type="checkbox" checked data-module="${id}_${i}">
+ </div>`).join("");
+
+ box.querySelectorAll("input").forEach(input=>{
+  const key=input.dataset.module;
+  const saved=localStorage.getItem(key);
+  if(saved!==null)input.checked=saved==="true";
+  input.onchange=()=>{
+   localStorage.setItem(key,input.checked);
+  };
+ });
+}
+
+switchList("moderationList",[
+ "Timeout","Ban","Kick","Warn","Clear Messages","Slowmode","Lock Channel"
+]);
+
+switchList("securityList",[
+ "Anti Raid","Anti Spam","Anti Link","Anti Nuke","Anti Bot","Webhook Protection"
+]);
+
+switchList("levelList",[
+ "Level 1","Level 5","Level 10","Level 15","Level 20","Level 50"
+]);
+
+switchList("gameList",[
+ "Roulette","Musical Chairs","Mafia","Trivia","Rock Paper Scissors","Bingo"
+]);
+
+const defaults=[
+ {name:"timeout",alias:"%timeout",role:"Moderator"},
+ {name:"ban",alias:"%ban",role:"Admin"},
+ {name:"kick",alias:"%kick",role:"Admin"},
+ {name:"warn",alias:"%warn",role:"Moderator"},
+ {name:"clear",alias:"%clear",role:"Staff"},
+ {name:"pay",alias:"%pay",role:"Everyone"},
+ {name:"help",alias:"%help",role:"Staff"},
+ {name:"gros",alias:"%gros",role:"Everyone"},
+ {name:"tik",alias:"%tik",role:"Everyone"},
+ {name:"check",alias:"%check",role:"Staff"}
+];
+
+function getCommands(){
+ return JSON.parse(localStorage.getItem("ferv_commands"))||defaults;
+}
+
+function renderCommands(){
+ const commands=getCommands();
+ document.getElementById("totalCommands").textContent=commands.length;
+
+ document.getElementById("commandList").innerHTML=commands.map((c,i)=>`
+ <div class="command">
+  <div class="command-top">
+   <span class="command-name">${escapeHTML(c.name)}</span>
+   <input class="switch" type="checkbox" ${c.enabled!==false?"checked":""}
+   onchange="toggleCommand(${i},this.checked)">
+  </div>
+  <label>Alias</label>
+  <input class="input" id="alias${i}" value="${escapeHTML(c.alias)}">
+  <label>Required Permission</label>
+  <select class="input" id="role${i}">
+   ${["Everyone","Staff","Moderator","Admin","Administrator"].map(r=>
+   `<option ${r===c.role?"selected":""}>${r}</option>`).join("")}
+  </select>
+  <button class="btn" onclick="editCommand(${i})">Save</button>
+  <button class="btn red" onclick="deleteCommand(${i})">Delete</button>
+ </div>`).join("");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function createCommand(){
+ const name=document.getElementById("commandName").value.trim();
+ const alias=document.getElementById("commandAlias").value.trim();
+ const role=document.getElementById("commandRole").value;
+
+ if(!name||!alias)return alert("Complete all fields.");
+ const commands=getCommands();
+
+ if(commands.some(c=>c.alias===alias))return alert("Alias already exists.");
+
+ commands.push({name,alias,role,enabled:true});
+ localStorage.setItem("ferv_commands",JSON.stringify(commands));
+ renderCommands();
+}
+
+function editCommand(i){
+ const commands=getCommands();
+ commands[i].alias=document.getElementById("alias"+i).value.trim();
+ commands[i].role=document.getElementById("role"+i).value;
+ localStorage.setItem("ferv_commands",JSON.stringify(commands));
+ renderCommands();
+ alert("Saved in browser preview.");
+}
+
+function toggleCommand(i,value){
+ const commands=getCommands();
+ commands[i].enabled=value;
+ localStorage.setItem("ferv_commands",JSON.stringify(commands));
+ renderCommands();
+}
+
+function deleteCommand(i){
+ if(!confirm("Delete this command?"))return;
+ const commands=getCommands();
+ commands.splice(i,1);
+ localStorage.setItem("ferv_commands",JSON.stringify(commands));
+ renderCommands();
+}
+
+function savePrefix(){
+ localStorage.setItem("ferv_prefix",document.getElementById("globalPrefix").value);
+ alert("Saved in browser preview.");
+}
+
+function saveEconomy(){
+ localStorage.setItem("ferv_economy",JSON.stringify({
+ currency:document.getElementById("currency").value,
+ daily:document.getElementById("dailyReward").value,
+ fee:document.getElementById("transferFee").value
+ }));
+ alert("Saved in browser preview.");
+}
+
+function saveGroups(){
+ localStorage.setItem("ferv_groups",JSON.stringify({
+ limit:document.getElementById("groupLimit").value,
+ cost:document.getElementById("groupCost").value
+ }));
+ alert("Saved in browser preview.");
+}
+
+function saveLevels(){
+ localStorage.setItem("ferv_levels",JSON.stringify({
+ xp:document.getElementById("xpAmount").value,
+ cooldown:document.getElementById("xpCooldown").value
+ }));
+ alert("Saved in browser preview.");
+}
+
+renderCommands();
+</script>
+
+</body>
+</html>
